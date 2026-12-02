@@ -228,22 +228,30 @@ jira-home:
       - file: jira-dir
     - makedirs: True
 
+# UPM (Jira 10+) refuses upmconfig if the Jira user owns or can write it
+jira-upmconfig:
+  file.directory:
+    - name: {{ jira.dirs.home }}/upmconfig
+    - user: root
+    - group: root
+    - mode: 755
+    - require:
+      - file: jira-home
+
 jira-upmconfig-truststore:
   file.directory:
     - name: {{ jira.dirs.home }}/upmconfig/truststore
-    - user: {{ jira.user }}
-    - group: {{ jira.group }}
+    - user: root
+    - group: root
     - mode: 755
-    - makedirs: True
     - require:
-      - file: jira-home
-      - user: jira
+      - file: jira-upmconfig
 
 jira-upmconfig-properties:
   file.managed:
     - name: {{ jira.dirs.home }}/upmconfig/upm.properties
-    - user: {{ jira.user }}
-    - group: {{ jira.group }}
+    - user: root
+    - group: root
     - mode: 644
     - contents: |
         atlassian.upm.signature.check.disabled=true
